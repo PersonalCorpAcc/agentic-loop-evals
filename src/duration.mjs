@@ -20,3 +20,17 @@ export function format(milliseconds) {
   }
   throw new Error(`not a whole number of seconds: ${milliseconds}`);
 }
+
+// The sum of one or more durations, as `parse` would read each of them and `format` would
+// write back the total. Any value `parse` refuses, or no values at all, makes the whole sum
+// refuse too.
+export function add(...values) {
+  if (values.length === 0) return null;
+  let total = 0;
+  for (const value of values) {
+    const milliseconds = parse(value);
+    if (milliseconds === null) return null;
+    total += milliseconds;
+  }
+  return format(total);
+}
