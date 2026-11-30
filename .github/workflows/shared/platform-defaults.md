@@ -6,11 +6,10 @@ network:
   allowed:
     - defaults
     - api.anthropic.com
-    - node
+    # A stack's ecosystem (node, go, dotnet) comes from its pack's import, which merges here; a
+    # Go repository no longer admits Node's or .NET's registries (001 FR-017, 007 FR-169).
     - github
-    - dotnet
     - fonts
-    - login.microsoftonline.com
 
 safe-outputs:
   threat-detection: false

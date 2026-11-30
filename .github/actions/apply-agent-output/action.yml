@@ -15,6 +15,10 @@ inputs:
     description: Apply merge_pull_request items.
     required: false
     default: 'false'
+  merge-head-sha:
+    description: The head commit that was assessed; a merge_pull_request item merges exactly it, and nothing without it (FR-155).
+    required: false
+    default: ''
   push-to-branch:
     description: Apply push_to_pull_request_branch items.
     required: false
@@ -69,6 +73,7 @@ runs:
       with:
         output-file: ${{ steps.output.outputs.output-file }}
         token: ${{ inputs.token }}
+        head-sha: ${{ inputs.merge-head-sha }}
 
     - name: Push to pull request branch
       if: inputs.push-to-branch == 'true' && steps.output.outputs.item-count != '0'

@@ -11,23 +11,41 @@
 # latest decisive review -- and the ones the gate wrote, a bot's review carrying its marker, are
 # set aside. Anything left is a person's, and blocks, as it always did.
 #
-# Inputs: REPO, PR, GH_TOKEN, GATE_REVIEW_MARKER. A read that fails three times is not blocked,
-# as before: the agent re-reads the review state itself before any merge.
+# Inputs: REPO, PR, GH_TOKEN, GATE_REVIEW_MARKER. Fails closed (FR-156): a review decision that
+# cannot be read in three tries blocks, because nothing else re-reads it before a merge, and a
+# change request nobody could read is not one nobody made. The gate then leaves the pull request
+# alone and the next CI event or sweep asks again.
 
 set -euo pipefail
 
 : "${REPO:?review-blocked: REPO is required}"
-: "${PR:?review-blocked: PR is required}"
 marker="${GATE_REVIEW_MARKER:-<!-- agent-merge-gate-review -->}"
 out="${GITHUB_OUTPUT:-/dev/stdout}"
 
+# No subject -- a pull request the gate does not assess (another author, a probe, a sync) -- is
+# nothing to block. Requiring a number here turned every such dispatch into a red run instead of
+# a quiet no-action (loopscope #2, #123, #124, #238, 23/11/2026).
+if [ -z "${PR:-}" ]; then
+  echo "review_blocked=false" >>"$out"
+  echo "No pull request to read: nothing to block."
+  exit 0
+fi
+
 decision=""
+read_ok=false
 for _ in 1 2 3; do
   if decision=$(gh pr view "$PR" --repo "$REPO" --json reviewDecision --jq '.reviewDecision // ""'); then
+    read_ok=true
     break
   fi
   sleep "${REVIEW_POLL_SECONDS:-5}"
 done
+
+if [ "$read_ok" != true ]; then
+  echo "::warning::Could not read the review decision on PR #${PR} in three tries; the gate leaves it alone until it can."
+  echo "review_blocked=true" >>"$out"
+  exit 0
+fi
 
 if [ "$decision" != CHANGES_REQUESTED ]; then
   echo "review_blocked=false" >>"$out"

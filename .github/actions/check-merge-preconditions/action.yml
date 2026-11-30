@@ -10,6 +10,13 @@ inputs:
   pr-number:
     description: The pull request about to be merged.
     required: true
+  head-sha:
+    description: >-
+      The head commit the gate assessed. A pull request whose head is anything else is refused,
+      and so is one with no assessed head at all: nothing merges a commit nobody assessed
+      (FR-155).
+    required: false
+    default: ''
   repo:
     description: Target repository in owner/name format.
     required: false
@@ -40,5 +47,6 @@ runs:
         GH_TOKEN: ${{ inputs.token }}
         REPO: ${{ inputs.repo }}
         PR_NUMBER: ${{ inputs.pr-number }}
+        HEAD_SHA: ${{ inputs.head-sha }}
         MERGE_METHOD: ${{ inputs.merge-method }}
       run: bash "${GITHUB_ACTION_PATH}/check-merge-preconditions.sh"
