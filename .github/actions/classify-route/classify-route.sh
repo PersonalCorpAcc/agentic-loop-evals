@@ -49,6 +49,25 @@ readonly RECONCILE_BOT_PR_RUNS_CRON="23 * * * *"
 # FR-027). A failed CI run already reaches the gate whoever opened the pull request; with this
 # on, a green one on a person's pull request does too.
 readonly SHADOW_HUMAN_PULL_REQUESTS="false"
+# The profile's label names (001 FR-012, 007 FR-169). The routing below is written in the default
+# vocabulary -- bot-working, review, triage, refine, implement, merge-gate -- so the event's label and
+# the issue's labels are translated into it first. A repository with its own names routes the same.
+readonly WORKING_NAME="bot-working"
+readonly REVIEW_NAME="review"
+readonly TRIAGE_NAME="triage"
+readonly REFINE_NAME="refine"
+readonly IMPLEMENT_NAME="implement"
+readonly MERGE_GATE_NAME="merge-gate"
+canonical_label() {
+  local name pair
+  for pair in "$WORKING_NAME=bot-working" "$REVIEW_NAME=review" "$TRIAGE_NAME=triage" "$REFINE_NAME=refine"     "$IMPLEMENT_NAME=implement" "$MERGE_GATE_NAME=merge-gate"; do
+    name="${pair%=*}"
+    if [ -n "$name" ] && [ "$1" = "$name" ]; then printf '%s
+' "${pair##*=}"; return; fi
+  done
+  printf '%s
+' "$1"
+}
 
 has_label() {
   jq -e --arg name "$1" 'index($name)' >/dev/null 2>&1 <<<"${ISSUE_LABELS:-[]}"
@@ -79,6 +98,13 @@ is_issue_number() {
 }
 
 classify_route() {
+  # Into the default vocabulary first (FR-169).
+  LABEL="$(canonical_label "${LABEL:-}")"
+  ISSUE_LABELS="$(jq -c --arg w "$WORKING_NAME" --arg r "$REVIEW_NAME" --arg t "$TRIAGE_NAME" --arg f "$REFINE_NAME" \
+    --arg i "$IMPLEMENT_NAME" --arg g "$MERGE_GATE_NAME" \
+    'def is($n): $n != "" and . == $n;
+     map(if is($w) then "bot-working" elif is($r) then "review" elif is($t) then "triage" elif is($f) then "refine"
+         elif is($i) then "implement" elif is($g) then "merge-gate" else . end)' <<<"${ISSUE_LABELS:-[]}" 2>/dev/null || printf '%s' "${ISSUE_LABELS:-[]}")"
   local route="none" error=""
   local issue_number="" pr_number="" ci_conclusion="" ci_run_id="" merge_gate_attempts="0" implement_attempts="0"
   local refine_mode="" triage_mode="" trigger_kind=""
@@ -361,6 +387,18 @@ classify_route() {
           ;;
         release)
           route="release"
+          ;;
+        ci-break)
+          # CI failed on a push to a stage branch, or on a promotion or back-propagation pull
+          # request, and no agent's own pull request will fix it. The job re-reads the run and
+          # opens one implement issue for the break (FR-153).
+          if is_issue_number "${INPUT_CI_RUN_ID:-}"; then
+            route="ci-break"
+            ci_run_id="${INPUT_CI_RUN_ID}"
+            if is_issue_number "${INPUT_PR_NUMBER:-}"; then pr_number="${INPUT_PR_NUMBER}"; fi
+          else
+            error="operation 'ci-break' needs a positive ci-run-id, got '${INPUT_CI_RUN_ID:-}'"
+          fi
           ;;
         *)
           error="unknown operation '${OPERATION:-}'"

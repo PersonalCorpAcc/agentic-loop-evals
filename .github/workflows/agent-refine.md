@@ -16,6 +16,13 @@ env:
   MAX_SELF_QUESTIONS: "5"
   TRIVIAL_MARKER: "<!-- complexity: trivial -->"
   ESTIMATE_MARKER_PREFIX: "<!-- estimate: "
+  # The estimate people see comes from the profile's `estimation` block (001 FR-050, 007 FR-171);
+  # projection replaces these. Off, refine still sizes a story to decide a split, and writes no
+  # estimate line, marker or label.
+  ESTIMATION_ENABLED: "false"
+  ESTIMATION_SCALE: ""
+  ESTIMATION_LABEL_PREFIX: ""
+  ESTIMATION_UNIT_WORDING: ""
   SPLIT_PARENT_PREFIX: "<!-- split-parent: "
   SPLIT_CHILDREN_PREFIX: "<!-- split-into: "
   SPLIT_THRESHOLD: "8"
@@ -221,6 +228,10 @@ jobs:
           REPO: ${{ github.repository }}
           PARENT: ${{ inputs.issue-number }}
           OUTCOME: ${{ needs.validate_output.outputs.outcome }}
+          ESTIMATION_ENABLED: ${{ env.ESTIMATION_ENABLED }}
+          ESTIMATION_SCALE: ${{ env.ESTIMATION_SCALE }}
+          ESTIMATION_LABEL_PREFIX: ${{ env.ESTIMATION_LABEL_PREFIX }}
+          BOT_LOGIN: "personalcorpacc-agentic-loop[bot]"
         run: bash ./.github/actions/label-estimates/label-estimates.sh
       # safe_outputs writes the children with GITHUB_TOKEN, and a label applied by that token
       # raises no labeled event, so the router never sees a child and the split stalls with the
@@ -237,6 +248,7 @@ jobs:
           REFINE_LABEL: ${{ env.REFINE_LABEL }}
           REFINED_LABEL: ${{ env.REFINED_LABEL }}
           IMPLEMENT_LABEL: ${{ env.IMPLEMENT_LABEL }}
+          BOT_LOGIN: "personalcorpacc-agentic-loop[bot]"
         run: bash ./.github/actions/hand-split-children/hand-split-children.sh
       - name: Flag questions for review
         if: needs.validate_output.outputs.outcome == 'questions'
@@ -270,6 +282,72 @@ jobs:
         with:
           token: ${{ steps.app-token.outputs.token }}
           ref: ${{ github.event.repository.default_branch }}
+  # gh-aw makes every custom job depend on activation, so when activation itself fails --
+  # a runtime import missing from the checkout, a secret it cannot read -- eligibility, reserve,
+  # the agent and the incomplete job below all skip, and nothing removes the reservation the
+  # authorisation added: the issue sat as `bot-working` with no word on it (agentic-loop-evals #34,
+  # 23/11/2026, the first opencode run on gh-aw v1.3.1). A failed activation is a configuration
+  # fault that a retry repeats, so the issue goes to a person with the run that says why.
+  activation_failed:
+    # `agent` among the needs, though it never runs when this does: gh-aw otherwise adds this job
+    # to the agent's own needs, and a job skipped on a good activation then skipped the agent
+    # on every run (the PR 201 installs on all three canaries, 23/11/2026).
+    needs: [activation, agent]
+    if: always() && needs.activation.result == 'failure'
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      - name: Checkout workflow actions
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Create bot token
+        id: app-token
+        uses: actions/create-github-app-token@bcd2ba49218906704ab6c1aa796996da409d3eb1 # v3.2.0
+        with:
+          client-id: ${{ secrets.BOT_APP_ID }}
+          private-key: ${{ secrets.BOT_PRIVATE_KEY }}
+          owner: ${{ github.repository_owner }}
+          repositories: ${{ github.event.repository.name }}
+          permission-contents: write
+          permission-issues: write
+          permission-pull-requests: write
+          permission-actions: write
+          permission-workflows: write
+      - name: Release the issue
+        uses: ./.github/actions/remove-issue-labels
+        with:
+          token: ${{ steps.app-token.outputs.token }}
+          issue-number: ${{ inputs.issue-number }}
+          labels: |
+            ${{ env.WORKING_LABEL }}
+            ${{ env.REFINE_LABEL }}
+      - name: Hand it to a person
+        uses: ./.github/actions/add-issue-labels
+        with:
+          token: ${{ steps.app-token.outputs.token }}
+          issue-number: ${{ inputs.issue-number }}
+          labels: ${{ env.REVIEW_LABEL }}
+      - name: Say why
+        uses: ./.github/actions/create-issue-comment
+        with:
+          token: ${{ steps.app-token.outputs.token }}
+          issue-number: ${{ inputs.issue-number }}
+          body: |
+            ${{ env.REFINE_MARKER }}
+            The refine run stopped before the agent started: the workflow's activation failed, which is a fault in how this repository's workflows are installed or configured, not in the issue, and a retry would stop the same way. The run's activation job says what it could not do. Once that is fixed, remove `${{ env.REVIEW_LABEL }}` and add `${{ env.REFINE_LABEL }}` again.
+            [View this workflow run](${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }})
+      - name: Record the outcome
+        if: always()
+        uses: ./.github/actions/record-outcome
+        with:
+          outcome: handed-to-human
+          reason: activation-failed
+          route: refine
+          subject: "#${{ inputs.issue-number }}"
+          detail: "The run's activation failed before the agent started; the issue is released and handed to a person."
   incomplete:
     needs: [activation, agent, safe_outputs, validate_output]
     if: >
@@ -523,8 +601,8 @@ timeout-minutes: 40
 
 5. Load `@humanizer` and prepare the complete replacement issue body as valid Markdown.
 
-6. **Estimate the story in points.** Use the Fibonacci scale, where one point is roughly one
-   human day of work for a developer who knows this codebase. Estimate the whole story: code,
+6. **Size the story in points**, where one point is roughly one human day of work for a developer
+   who knows this codebase. Estimate the whole story: code,
    tests, and the edge cases the acceptance criteria imply.
 
    Judge by the shape of the diff the story will produce, not by how long it feels. The bands
@@ -574,16 +652,22 @@ timeout-minutes: 40
    single story and say so in one sentence in the body, under the estimate. An honest 8 is more
    useful than three fake threes that each break the build.
 
-8. **Record the estimate in every body you write**, parent and children alike, immediately below
-   the title line, as exactly these two lines:
+8. **Record the estimate only if estimation is on.** Estimation is `${{ env.ESTIMATION_ENABLED }}`.
+
+   If that is `true`, round your size to the nearest value on this scale:
+   `${{ env.ESTIMATION_SCALE }}`, and write it in every body you write, parent and children alike,
+   immediately below the title line, as exactly these two lines:
 
    ```
-   **Estimate:** N points (~N human days)
+   **Estimate:** N ${{ env.ESTIMATION_UNIT_WORDING }}
    ${{ env.ESTIMATE_MARKER_PREFIX }}N -->
    ```
 
    The visible line is for people and the marker is read by the workflow, which turns it into the
-   `sp-N` label. A body without the marker gets no estimate label at all.
+   `${{ env.ESTIMATION_LABEL_PREFIX }}N` label.
+
+   If it is not `true`, write no estimate line and no estimate marker: the size above is only for
+   your split decision.
 
 9. Decide exactly one outcome:
 

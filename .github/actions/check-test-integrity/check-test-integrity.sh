@@ -22,7 +22,13 @@ test_files="${2:-}"
 skip_markers="${3:-}"
 
 [ -n "$test_files" ] || exit 0
-[ -s "$compare_file" ] || exit 0
+# Fails closed (FR-156). A comparison that is missing, empty or not one this check can read is
+# not a change that leaves the tests alone: one finding says so, and a person checks them.
+if ! [ -s "$compare_file" ] ||
+  ! jq -e 'type == "array" or (type == "object" and (.files | type) == "array")' "$compare_file" >/dev/null 2>&1; then
+  echo "test integrity unchecked: the pull request's changed files could not be read"
+  exit 0
+fi
 
 is_test() { printf '%s\n' "$1" | grep -qE -- "$test_files"; }
 

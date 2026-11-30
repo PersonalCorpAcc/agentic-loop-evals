@@ -9,6 +9,8 @@
 # recorded linkage, may be empty), POLL_SECONDS (default 30).
 
 set -euo pipefail
+# shellcheck source=SCRIPTDIR/../markers/markers.sh
+source "$(dirname "${BASH_SOURCE[0]}")/../markers/markers.sh"
 
 poll="${POLL_SECONDS:-30}"
 
@@ -19,7 +21,7 @@ poll="${POLL_SECONDS:-30}"
 pr="${LINKED_PR:-}"
 if [ -z "$pr" ]; then
   pr=$(gh pr list --repo "$REPO" --state open --json number,body \
-    --jq "[.[] | select((.body // \"\") | contains(\"<!-- implement-issue: ${ISSUE} -->\"))][0].number // empty")
+    --jq "${MARKERS_JQ} [.[] | select((.body // \"\") | marker_has(\"implement-issue\"; \"${ISSUE}\"))][0].number // empty")
 fi
 if [ -z "$pr" ]; then
   echo "::notice::No pull request found for #$ISSUE; nothing to wait for."

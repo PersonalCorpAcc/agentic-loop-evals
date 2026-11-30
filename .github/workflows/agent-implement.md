@@ -119,6 +119,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           ISSUE_NUMBER: ${{ inputs.issue-number }}
+          BASE_BRANCH: "main"
         run: bash ./.github/actions/check-implement-eligibility/check-eligibility.sh
 
       # Asked here, and not only in the router, because here is inside the concurrency
@@ -464,6 +465,72 @@ jobs:
           subject: ${{ format('#{0}', inputs.issue-number) }}
           detail: ${{ format('Blocked by {0}; it starts when they close.', needs.eligibility.outputs.blocked_by) }}
 
+  # gh-aw makes every custom job depend on activation, so when activation itself fails --
+  # a runtime import missing from the checkout, a secret it cannot read -- eligibility, reserve,
+  # the agent and the incomplete job below all skip, and nothing removes the reservation the
+  # authorisation added: the issue sat as `bot-working` with no word on it (agentic-loop-evals #34,
+  # 23/11/2026, the first opencode run on gh-aw v1.3.1). A failed activation is a configuration
+  # fault that a retry repeats, so the issue goes to a person with the run that says why.
+  activation_failed:
+    # `agent` among the needs, though it never runs when this does: gh-aw otherwise adds this job
+    # to the agent's own needs, and a job skipped on a good activation then skipped the agent
+    # on every run (the PR 201 installs on all three canaries, 23/11/2026).
+    needs: [activation, agent]
+    if: always() && needs.activation.result == 'failure'
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      - name: Checkout workflow actions
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Create bot token
+        id: app-token
+        uses: actions/create-github-app-token@bcd2ba49218906704ab6c1aa796996da409d3eb1 # v3.2.0
+        with:
+          client-id: ${{ secrets.BOT_APP_ID }}
+          private-key: ${{ secrets.BOT_PRIVATE_KEY }}
+          owner: ${{ github.repository_owner }}
+          repositories: ${{ github.event.repository.name }}
+          permission-contents: write
+          permission-issues: write
+          permission-pull-requests: write
+          permission-actions: write
+          permission-workflows: write
+      - name: Release the issue
+        uses: ./.github/actions/remove-issue-labels
+        with:
+          token: ${{ steps.app-token.outputs.token }}
+          issue-number: ${{ inputs.issue-number }}
+          labels: |
+            ${{ env.WORKING_LABEL }}
+            ${{ env.IMPLEMENT_LABEL }}
+      - name: Hand it to a person
+        uses: ./.github/actions/add-issue-labels
+        with:
+          token: ${{ steps.app-token.outputs.token }}
+          issue-number: ${{ inputs.issue-number }}
+          labels: ${{ env.REVIEW_LABEL }}
+      - name: Say why
+        uses: ./.github/actions/create-issue-comment
+        with:
+          token: ${{ steps.app-token.outputs.token }}
+          issue-number: ${{ inputs.issue-number }}
+          body: |
+            ${{ env.IMPLEMENT_MARKER }}
+            The implement run stopped before the agent started: the workflow's activation failed, which is a fault in how this repository's workflows are installed or configured, not in the issue, and a retry would stop the same way. The run's activation job says what it could not do. Once that is fixed, remove `${{ env.REVIEW_LABEL }}` and add `${{ env.IMPLEMENT_LABEL }}` again.
+            [View this workflow run](${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }})
+      - name: Record the outcome
+        if: always()
+        uses: ./.github/actions/record-outcome
+        with:
+          outcome: handed-to-human
+          reason: activation-failed
+          route: implement
+          subject: "#${{ inputs.issue-number }}"
+          detail: "The run's activation failed before the agent started; the issue is released and handed to a person."
   incomplete:
     needs: [activation, agent, safe_outputs, eligibility]
     if: >
@@ -898,6 +965,15 @@ timeout-minutes: 90
    `${{ env.LINT_FIX_COMMAND }}` over the files you changed to auto-format them. When it is
    empty there is none: fix the formatting the linter reports by hand. Never create a pull
    request that has lint errors.
+
+   **Run the behaviour the change exists for, when your sandbox can.** Passing unit tests are
+   not the whole check when the issue describes what the running program does: a server that
+   reads a setting at start-up, an endpoint's response, a command's output. Start it here,
+   with the setting the issue names, and exercise that behaviour -- `curl` the local endpoint,
+   run the command, read the start-up log -- then stop it. Report what you ran under `Tested:`.
+   The merge gate accepts a `Not tested:` line only for a live run against an outside service
+   your sandbox has no credentials or network for; anything this sandbox could have run, it
+   sends to a person (FR-149).
 
 5. **There is no pull request for this issue yet, so you create one.** The router checked
    before this run started and runs this worker only when none is open. Do not search for one.
