@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Managed by @software-factory-dev/cli@0.5.1. Source: loops/actions/reconcile/release-stale-reservations.sh. Profile digest: 00217b15a34c. Update with `workflows update --force`; consumer edits may be overwritten.
+# Managed by @software-factory-dev/loop@0.5.1. Source: payload/actions/reconcile/release-stale-reservations.sh. Profile digest: 8cf8fcad2dee. Update with `software-factory update --force`; consumer edits may be overwritten.
 #
 # The reconcile belt's stale reservation sweep (moved out of the router's inline script, FR-174).
 #

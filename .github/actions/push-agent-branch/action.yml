@@ -1,4 +1,4 @@
-# Managed by @software-factory-dev/cli@0.5.1. Source: loops/actions/push-agent-branch/action.yml. Profile digest: 00217b15a34c. Update with workflows update --force; consumer edits may be overwritten.
+# Managed by @software-factory-dev/loop@0.5.1. Source: payload/actions/push-agent-branch/action.yml. Profile digest: 8cf8fcad2dee. Update with software-factory update --force; consumer edits may be overwritten.
 name: Push agent branch
 description: Read push_to_pull_request_branch from agent_output.json and fast-forward from its git bundle.
 inputs:

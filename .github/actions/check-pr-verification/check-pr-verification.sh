@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Managed by @software-factory-dev/cli@0.5.1. Source: loops/actions/check-pr-verification/check-pr-verification.sh. Profile digest: 00217b15a34c. Update with `workflows update --force`; consumer edits may be overwritten.
+# Managed by @software-factory-dev/loop@0.5.1. Source: payload/actions/check-pr-verification/check-pr-verification.sh. Profile digest: 8cf8fcad2dee. Update with `software-factory update --force`; consumer edits may be overwritten.
 #
 # Proof of work (feature 007 X09): does the pull request say what was tested and what was not?
 # A body with a `## Verification` heading and both a `Tested:` and a `Not tested:` line passes;
