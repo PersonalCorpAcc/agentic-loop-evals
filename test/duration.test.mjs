@@ -18,6 +18,11 @@ test("refuses anything else", () => {
   assert.equal(parse("1x"), null);
 });
 
+test("refuses durations longer than a year", () => {
+  assert.equal(parse("52w"), 31_449_600_000);
+  assert.equal(parse("53w"), null);
+});
+
 test("formats in the largest unit that divides exactly", () => {
   assert.equal(format(300_000), "5m");
   assert.equal(format(90_000), "90s");
