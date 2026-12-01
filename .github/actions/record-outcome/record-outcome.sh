@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Managed by @software-factory-dev/cli@0.5.1. Source: loops/actions/record-outcome/record-outcome.sh. Profile digest: 00217b15a34c. Update with `workflows update --force`; consumer edits may be overwritten.
+# Managed by @software-factory-dev/loop@0.5.1. Source: payload/actions/record-outcome/record-outcome.sh. Profile digest: 8cf8fcad2dee. Update with `software-factory update --force`; consumer edits may be overwritten.
 #
 # One line per job saying what happened and why (FR-058).
 #
@@ -97,10 +97,6 @@ readonly REASONS=(
   # is its own vocabulary and belongs in the detail sentence, not in this set -- what
   # this loop did is the same either way, which is hand the issue back.
   pipeline-declined
-  # The canary cycle's two ways to fail (FR-060): a hop that never happened within its bound,
-  # and a hop that happened wrongly.
-  timed-out
-  assertion-failed
   # The forge refused a token outright, or its API budget ran out. Both used to read as
   # `timed-out` after an hour of polling an answer that was never coming (007 APP-03, QA-10);
   # an expired key on the canary in 2026 looked like a quiet day for two months.
@@ -121,6 +117,13 @@ readonly REASONS=(
   activation-failed
   not-authorised
   invalid-input
+  # The loop digest (feature 009 FR-022): the digest issue was rewritten, or it is less than a
+  # day old by the timestamp it carries and nothing was written.
+  digest-written
+  digest-current
+  # The documentation audit is off, or a report or an audit is within docsAudit.everyDays, so
+  # the belt started none (feature 009 FR-028).
+  docs-audit-not-due
 )
 
 in_list() {
@@ -147,7 +150,7 @@ if ! in_list "$OUTCOME" "${OUTCOMES[@]}"; then
 fi
 
 if ! in_list "$REASON" "${REASONS[@]}"; then
-  echo "::error::record-outcome: '${REASON}' is not in the reason enumeration. Add it to loops/actions/record-outcome/record-outcome.sh, where every reader can see the whole list, or use one of: ${REASONS[*]}." >&2
+  echo "::error::record-outcome: '${REASON}' is not in the reason enumeration. Add it to payload/actions/record-outcome/record-outcome.sh, where every reader can see the whole list, or use one of: ${REASONS[*]}." >&2
   exit 1
 fi
 

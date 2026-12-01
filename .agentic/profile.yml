@@ -56,3 +56,10 @@ crons:
 constitution:
   entry: AGENTS.md
   docs: [ARCHITECTURE.md]
+
+# Estimates are relative size, never days (feature 009 FR-008).
+estimation:
+  enabled: true
+  scale: ["1", "2", "3", "5", "8", "13", "21"]
+  labelPrefix: sp-
+  unitWording: "points"
