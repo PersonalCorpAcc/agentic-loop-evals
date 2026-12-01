@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Managed by @software-factory-dev/cli@0.5.1. Source: loops/actions/carry-hotfix-back/decide-hotfix-back.sh. Profile digest: a3bef47bda90. Update with `workflows update --force`; consumer edits may be overwritten.
+# Managed by @software-factory-dev/cli@0.5.1. Source: loops/actions/carry-hotfix-back/decide-hotfix-back.sh. Profile digest: 00217b15a34c. Update with `workflows update --force`; consumer edits may be overwritten.
 #
 # Is this merge a hotfix on a release branch that must be carried back to the trunk? (FR-055)
 #

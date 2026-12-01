@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Managed by @software-factory-dev/cli@0.5.1. Source: loops/actions/cut-release/determine-version.sh. Profile digest: a3bef47bda90. Update with `workflows update --force`; consumer edits may be overwritten.
+# Managed by @software-factory-dev/cli@0.5.1. Source: loops/actions/cut-release/determine-version.sh. Profile digest: 00217b15a34c. Update with `workflows update --force`; consumer edits may be overwritten.
 #
 # The version this release cuts. Writes `current_version` and `new_version` to GITHUB_OUTPUT
 # and copies the agent's notes to NOTES_OUT for the release step.

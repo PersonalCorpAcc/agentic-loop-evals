@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Managed by @software-factory-dev/cli@0.5.1. Source: loops/actions/stage-merge/find-carried-change.sh. Profile digest: a3bef47bda90. Update with `workflows update --force`; consumer edits may be overwritten.
+# Managed by @software-factory-dev/cli@0.5.1. Source: loops/actions/stage-merge/find-carried-change.sh. Profile digest: 00217b15a34c. Update with `workflows update --force`; consumer edits may be overwritten.
 #
 # The change a pull request that closed on a stage carries (the router's stage-merge job,
 # FR-030, FR-031, FR-051).

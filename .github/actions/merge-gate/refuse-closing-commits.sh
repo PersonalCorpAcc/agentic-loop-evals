@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Managed by @software-factory-dev/cli@0.5.1. Source: loops/actions/merge-gate/refuse-closing-commits.sh. Profile digest: a3bef47bda90. Update with `workflows update --force`; consumer edits may be overwritten.
+# Managed by @software-factory-dev/cli@0.5.1. Source: loops/actions/merge-gate/refuse-closing-commits.sh. Profile digest: 00217b15a34c. Update with `workflows update --force`; consumer edits may be overwritten.
 #
 # Under rebase every commit message lands on every stage, so a closing keyword in one closes
 # the issue at the first stage (FR-030). Fails, naming the commits, when any carries one.

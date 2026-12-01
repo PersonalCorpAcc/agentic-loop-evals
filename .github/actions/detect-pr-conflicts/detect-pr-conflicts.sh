@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Managed by @software-factory-dev/cli@0.5.1. Source: loops/actions/detect-pr-conflicts/detect-pr-conflicts.sh. Profile digest: a3bef47bda90. Update with `workflows update --force`; consumer edits may be overwritten.
+# Managed by @software-factory-dev/cli@0.5.1. Source: loops/actions/detect-pr-conflicts/detect-pr-conflicts.sh. Profile digest: 00217b15a34c. Update with `workflows update --force`; consumer edits may be overwritten.
 #
 # The router's conflict sweep (moved out of its inline script, FR-174). After a merge, every open
 # bot pull request aimed at the branch that moved; otherwise the one pull request the event names.

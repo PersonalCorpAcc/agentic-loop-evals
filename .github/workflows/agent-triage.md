@@ -1,5 +1,5 @@
 ---
-# Managed by @software-factory-dev/cli@0.5.1. Source: loops/workflows/agent-triage.md. Profile digest: a3bef47bda90. Update with `workflows update --force`; consumer edits may be overwritten.
+# Managed by @software-factory-dev/cli@0.5.1. Source: loops/workflows/agent-triage.md. Profile digest: 00217b15a34c. Update with `workflows update --force`; consumer edits may be overwritten.
 env:
   REPO_RULES: "Install with the lockfile frozen; an install that resolves a different tree is not reproducing the change under review. Run scripts through pnpm rather than npx, or a second package manager's lockfile appears in the diff."
   TRIAGE_LABEL: triage
@@ -35,7 +35,7 @@ name: "Agent: Triage Issue"
 
 imports:
   - github/gh-aw/.github/workflows/shared/opencode.md@v1.3.1
-  - shared/platform-defaults.md
+  - shared/loop-defaults.md
   - shared/opencode-ci.md
   - shared/stack-node-pnpm.md
 
@@ -104,7 +104,7 @@ jobs:
     if: >
       always() &&
       needs.agent.result == 'success' &&
-      needs.safe_outputs.result == 'success'
+      (needs.safe_outputs.result == 'success' || needs.safe_outputs.result == 'failure')
     runs-on: ubuntu-24.04
     permissions:
       contents: read
@@ -130,8 +130,9 @@ jobs:
   conclude:
     needs: [activation, agent, safe_outputs, validate_output]
     if: >
+      always() &&
       needs.agent.result == 'success' &&
-      needs.safe_outputs.result == 'success' &&
+      (needs.safe_outputs.result == 'success' || needs.safe_outputs.result == 'failure') &&
       needs.validate_output.outputs.valid == 'true'
     runs-on: ubuntu-24.04
     permissions:
@@ -222,18 +223,18 @@ jobs:
         if: always()
         uses: ./.github/actions/record-outcome
         with:
-          outcome: ${{ job.status == 'success' && 'acted' || 'failed' }}
-          reason: ${{ job.status == 'success' && 'acted' || 'invalid-input' }}
+          outcome: ${{ steps.app-token.outcome == 'failure' && 'failed' || job.status == 'success' && 'acted' || 'failed' }}
+          reason: ${{ steps.app-token.outcome == 'failure' && 'credential-refused' || job.status == 'success' && 'acted' || 'invalid-input' }}
           route: triage
           subject: ${{ format('#{0}', inputs.issue-number) }}
-          detail: "${{ job.status == 'success' && 'The issue was triaged and its labels moved on.' || 'The triage conclusion did not finish; the step log says where it stopped.' }}"
+          detail: "${{ steps.app-token.outcome == 'failure' && 'The App token step failed: the App is not installed on this repository, or its ID or private-key secret is missing or wrong, so nothing after it ran.' || job.status == 'success' && 'The issue was triaged and its labels moved on.' || 'The triage conclusion did not finish; the step log says where it stopped.' }}"
   incomplete:
     needs: [activation, agent, safe_outputs, validate_output]
     if: >
       always() &&
       (
         needs.agent.result != 'success' ||
-        needs.safe_outputs.result != 'success' ||
+        (needs.safe_outputs.result != 'success' && needs.safe_outputs.result != 'failure') ||
         needs.validate_output.outputs.valid != 'true'
       )
     runs-on: ubuntu-24.04

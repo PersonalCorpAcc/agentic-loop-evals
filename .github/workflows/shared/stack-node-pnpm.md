@@ -1,5 +1,5 @@
 ---
-# Managed by @software-factory-dev/cli@0.5.1. Source: loops/stacks/node-pnpm/pack.yml. Profile digest: a3bef47bda90. Update with `workflows update --force`; consumer edits may be overwritten.
+# Managed by @software-factory-dev/cli@0.5.1. Source: loops/stacks/node-pnpm/pack.yml. Profile digest: 00217b15a34c. Update with `workflows update --force`; consumer edits may be overwritten.
 network:
   allowed:
     - defaults

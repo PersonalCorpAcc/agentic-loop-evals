@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Managed by @software-factory-dev/cli@0.5.1. Source: loops/actions/reconcile/sweep-bot-pull-requests.sh. Profile digest: a3bef47bda90. Update with `workflows update --force`; consumer edits may be overwritten.
+# Managed by @software-factory-dev/cli@0.5.1. Source: loops/actions/reconcile/sweep-bot-pull-requests.sh. Profile digest: 00217b15a34c. Update with `workflows update --force`; consumer edits may be overwritten.
 #
 # The reconcile belt's pull request sweep (moved out of the router's inline script, FR-174): for
 # every open, non-draft bot pull request on this repository, approve its CI runs that wait for

@@ -1,4 +1,4 @@
-# Managed by @software-factory-dev/cli@0.5.1. Source: loops/templates/opencode/opencode.ci.json. Profile digest: a3bef47bda90. Update with `workflows update --force --template opencode.ci.json`; consumer edits may be overwritten.
+# Managed by @software-factory-dev/cli@0.5.1. Source: loops/templates/opencode/opencode.ci.json. Profile digest: 00217b15a34c. Update with `workflows update --force --template opencode.ci.json`; consumer edits may be overwritten.
 
 # Ownership: opencode.ci.json
 
