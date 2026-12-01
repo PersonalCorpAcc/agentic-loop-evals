@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { format, parse } from "../src/duration.mjs";
+import { add, format, parse } from "../src/duration.mjs";
 
 test("parses each unit", () => {
   assert.equal(parse("30s"), 30_000);
@@ -32,4 +32,17 @@ test("prefers weeks over days when a value divides exactly", () => {
 
 test("round-trips everything it parses", () => {
   for (const value of ["45s", "5m", "90m", "2h", "3d", "2w"]) assert.equal(format(parse(value)), value);
+});
+
+test("sums durations into a formatted total", () => {
+  assert.equal(add("1h", "30m"), "90m");
+  assert.equal(add("1d", "1d"), "2d");
+});
+
+test("refuses to sum when any value is not a duration parse accepts", () => {
+  assert.equal(add("1h", "bogus"), null);
+});
+
+test("refuses to sum with no values", () => {
+  assert.equal(add(), null);
 });
