@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Managed by @software-factory-dev/loop@0.5.1. Source: payload/actions/lib/router-dispatch/router-dispatch.sh. Profile digest: abc8b4a77b85. Update with `software-factory update --force`; consumer edits may be overwritten.
+# Managed by @software-factory-dev/loop@0.5.1. Source: payload/actions/lib/router-dispatch/router-dispatch.sh. Profile digest: 3d341660fb4d. Update with `software-factory update --force`; consumer edits may be overwritten.
 #
 # Start one of the router's routes, the one way the loop does it (deep review P-07). Sourced, never
 # run. Sixteen call sites each wrote the dispatch out and restated why, and they had drifted in
