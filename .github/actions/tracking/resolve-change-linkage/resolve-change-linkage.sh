@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Managed by @software-factory-dev/loop@0.5.1. Source: payload/actions/tracking/resolve-change-linkage/resolve-change-linkage.sh. Profile digest: abc8b4a77b85. Update with `software-factory update --force`; consumer edits may be overwritten.
+# Managed by @software-factory-dev/loop@0.5.1. Source: payload/actions/tracking/resolve-change-linkage/resolve-change-linkage.sh. Profile digest: 3d341660fb4d. Update with `software-factory update --force`; consumer edits may be overwritten.
 #
 # Which pull request and branch belong to this change, read from the comment the App wrote
 # (FR-064).

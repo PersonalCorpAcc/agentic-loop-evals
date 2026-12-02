@@ -1,5 +1,5 @@
 ---
-# Managed by @software-factory-dev/loop@0.5.1. Source: payload/workflows/agent-release.md. Profile digest: abc8b4a77b85. Update with `software-factory update --force`; consumer edits may be overwritten.
+# Managed by @software-factory-dev/loop@0.5.1. Source: payload/workflows/agent-release.md. Profile digest: 3d341660fb4d. Update with `software-factory update --force`; consumer edits may be overwritten.
 env:
   GIT_AUTHOR_NAME: "personalcorpacc-agentic-loop[bot]"
   GIT_AUTHOR_EMAIL: "personalcorpacc-agentic-loop[bot]@users.noreply.github.com"
@@ -39,6 +39,10 @@ runs-on: ubuntu-24.04
 runs-on-slim: ubuntu-24.04
 
 engine:
+  # No `concurrency:` here, deliberately (007 T172): the compiler's default, one group for the
+  # workflow, is the shape this worker wants. A release is one per repository at a time, and the
+  # router's caller job has no group of its own, so this default is the only thing keeping two
+  # releases from writing one version at once.
   id: opencode
   version: "2.0.26"
   env:

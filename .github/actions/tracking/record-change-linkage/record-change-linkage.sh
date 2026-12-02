@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Managed by @software-factory-dev/loop@0.5.1. Source: payload/actions/tracking/record-change-linkage/record-change-linkage.sh. Profile digest: abc8b4a77b85. Update with `software-factory update --force`; consumer edits may be overwritten.
+# Managed by @software-factory-dev/loop@0.5.1. Source: payload/actions/tracking/record-change-linkage/record-change-linkage.sh. Profile digest: 3d341660fb4d. Update with `software-factory update --force`; consumer edits may be overwritten.
 #
 # The authoritative link between an issue and its change is a comment this App wrote
 # (FR-064). A marker in a body is not: any human can type one invisibly, and a body is
