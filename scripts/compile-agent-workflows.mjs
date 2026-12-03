@@ -1,4 +1,4 @@
-// Managed by @software-factory-dev/loop@0.5.1. Source: payload/scripts/compile-agent-workflows.mjs. Profile digest: 3d341660fb4d. Update with `software-factory update --force`; consumer edits may be overwritten.
+// Managed by @software-factory-dev/loop@0.5.1. Source: payload/scripts/compile-agent-workflows.mjs. Profile digest: e46ccc1f04b4. Update with `software-factory update --force`; consumer edits may be overwritten.
 
 import { spawnSync } from "node:child_process";
 import { existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
