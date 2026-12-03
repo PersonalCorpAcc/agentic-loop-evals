@@ -88,3 +88,4 @@ digest:
 gate:
   reach:
     ownerPaths: ["owned/**"]
+    newDependencies: true

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Managed by @software-factory-dev/loop@0.5.1. Source: payload/actions/belt/sweeps/restart-held-for-blockers.sh. Profile digest: c400d19285cb. Update with `software-factory update --force`; consumer edits may be overwritten.
+# Managed by @software-factory-dev/loop@0.5.1. Source: payload/actions/belt/sweeps/restart-held-for-blockers.sh. Profile digest: b456756f1688. Update with `software-factory update --force`; consumer edits may be overwritten.
 #
 # The belt's held-for-blockers sweep (moved out of the router's inline script, FR-174).
 #
