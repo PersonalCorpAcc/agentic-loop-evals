@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Managed by @software-factory-dev/loop@0.5.1. Source: payload/actions/release/cut-release/tag-release-commit.sh. Profile digest: 3d341660fb4d. Update with `software-factory update --force`; consumer edits may be overwritten.
+# Managed by @software-factory-dev/loop@0.5.1. Source: payload/actions/release/cut-release/tag-release-commit.sh. Profile digest: e46ccc1f04b4. Update with `software-factory update --force`; consumer edits may be overwritten.
 #
 # Tag a merged release pull request (feature 009 FR-024, FR-025). The router's `release-tag` job
 # runs this when a pull request from `release-version/v<version>` merges.

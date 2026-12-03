@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Managed by @software-factory-dev/loop@0.5.1. Source: payload/actions/implement/verify-on-stop/verify-on-stop.sh. Profile digest: 3d341660fb4d. Update with `software-factory update --force`; consumer edits may be overwritten.
+# Managed by @software-factory-dev/loop@0.5.1. Source: payload/actions/implement/verify-on-stop/verify-on-stop.sh. Profile digest: e46ccc1f04b4. Update with `software-factory update --force`; consumer edits may be overwritten.
 #
 # The agent session's stop hook (feature 007 X10, FR-026): the session cannot finish while the
 # repository's verify command fails.

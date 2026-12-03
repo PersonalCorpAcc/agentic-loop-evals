@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Managed by @software-factory-dev/loop@0.5.1. Source: payload/actions/belt/close-finished-parents/close-finished-parents.sh. Profile digest: 3d341660fb4d. Update with `software-factory update --force`; consumer edits may be overwritten.
+# Managed by @software-factory-dev/loop@0.5.1. Source: payload/actions/belt/close-finished-parents/close-finished-parents.sh. Profile digest: e46ccc1f04b4. Update with `software-factory update --force`; consumer edits may be overwritten.
 #
 # Close every open parent issue whose children are all closed (FR-146).
 #
