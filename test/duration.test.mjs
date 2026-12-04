@@ -18,6 +18,20 @@ test("refuses anything else", () => {
   assert.equal(parse("1x"), null);
 });
 
+test("parses upper-case units the same as lower-case", () => {
+  assert.equal(parse("30S"), parse("30s"));
+  assert.equal(parse("5M"), parse("5m"));
+  assert.equal(parse("2H"), parse("2h"));
+  assert.equal(parse("1D"), parse("1d"));
+  assert.equal(parse("2W"), parse("2w"));
+});
+
+test("refuses anything else with upper-case units too", () => {
+  assert.equal(parse("1X"), null);
+  assert.equal(parse("0M"), null);
+  assert.equal(parse("5 M"), null);
+});
+
 test("formats in the largest unit that divides exactly", () => {
   assert.equal(format(300_000), "5m");
   assert.equal(format(90_000), "90s");
@@ -32,4 +46,12 @@ test("prefers weeks over days when a value divides exactly", () => {
 
 test("round-trips everything it parses", () => {
   for (const value of ["45s", "5m", "90m", "2h", "3d", "2w"]) assert.equal(format(parse(value)), value);
+});
+
+test("format always writes lower case, even when parse is given upper case", () => {
+  assert.equal(format(parse("3D")), "3d");
+  assert.equal(format(parse("30S")), "30s");
+  assert.equal(format(parse("5M")), "5m");
+  assert.equal(format(parse("2H")), "2h");
+  assert.equal(format(parse("2W")), "2w");
 });
