@@ -33,3 +33,18 @@ test("prefers weeks over days when a value divides exactly", () => {
 test("round-trips everything it parses", () => {
   for (const value of ["45s", "5m", "90m", "2h", "3d", "2w"]) assert.equal(format(parse(value)), value);
 });
+
+test("formats zero as 0s", () => {
+  assert.equal(format(0), "0s");
+});
+
+test("format still refuses negative, fractional and non-numeric input", () => {
+  assert.throws(() => format(-1));
+  assert.throws(() => format(1.5));
+  assert.throws(() => format("5"));
+  assert.throws(() => format(null));
+});
+
+test("parse still refuses zero", () => {
+  assert.equal(parse("0s"), null);
+});
