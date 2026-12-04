@@ -1,8 +1,8 @@
-# loop-chain
+# loop-evals
 
-The branch-chain proving ground for the agentic loop.
+The trunk eval repository for the agentic loop: a change is implemented against `main` as one
+pull request, and its issue closes when that lands.
 
-A change is implemented against `dev`, and once it has landed there the loop promotes that
-change -- its own commits, found by patch-id, and nothing else -- to `test`, and after the
-soak to `main`, where its issue closes. Each hop is a pull request, and `main` is a person's
-to land.
+Whether a pull request merges unattended or waits for a person is set stage by stage in
+`.agentic/profile.yml` (`branching.autoMerge`). Here it is off, so each pull request waits for
+a person.
