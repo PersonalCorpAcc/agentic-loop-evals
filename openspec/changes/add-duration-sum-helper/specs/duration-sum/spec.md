@@ -1,10 +1,9 @@
-# duration-sum Specification
-
 ## Purpose
+
 Lets callers total several durations expressed the way `parse` accepts them into a single
 formatted duration, without re-implementing parse/format composition themselves.
 
-## Requirements
+## ADDED Requirements
 
 ### Requirement: Sum durations into a formatted total
 The system SHALL provide `add(...values)` that parses each value the way `parse` accepts it,
