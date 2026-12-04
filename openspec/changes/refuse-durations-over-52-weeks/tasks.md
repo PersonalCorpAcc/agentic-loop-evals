@@ -1,4 +1,0 @@
-# Tasks: refuse-durations-over-52-weeks
-
-- [ ] 1.1 Add a 52-week (364-day, 31449600000ms) upper-bound check to `parse()` in `src/duration.mjs`, applied after the existing regular-expression guard; a duration whose computed length exceeds the limit returns `null` while `52w`/`364d` (the limit itself) still return `31449600000` <!-- agent: fullstack-engineer.fast, depends_on: [], touches: [src/duration.mjs] -->
-- [ ] 1.2 Extend `test/duration.test.mjs`: add `parse("53w")` and `parse("400d")` assertions expecting `null` to the "refuses anything else" test (or a new test), and pin the boundary with assertions that `parse("52w")` and `parse("364d")` both still return `31449600000`, without changing any existing passing assertion <!-- agent: fullstack-engineer.fast, depends_on: [1.1], touches: [test/duration.test.mjs] -->
