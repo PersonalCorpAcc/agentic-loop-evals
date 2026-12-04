@@ -20,3 +20,16 @@ export function format(milliseconds) {
   }
   throw new Error(`not a whole number of seconds: ${milliseconds}`);
 }
+
+// Sum a list of durations back into a single duration, so a chain of stages can be described
+// as a total of its parts.
+export function add(...values) {
+  if (values.length === 0) return null;
+  let total = 0;
+  for (const value of values) {
+    const milliseconds = parse(value);
+    if (milliseconds === null) return null;
+    total += milliseconds;
+  }
+  return format(total);
+}
