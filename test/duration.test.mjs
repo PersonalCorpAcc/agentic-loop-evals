@@ -16,6 +16,13 @@ test("refuses anything else", () => {
   assert.equal(parse("0m"), null);
   assert.equal(parse("5 m"), null);
   assert.equal(parse("1x"), null);
+  assert.equal(parse("53w"), null);
+  assert.equal(parse("400d"), null);
+});
+
+test("accepts durations up to the 52-week boundary", () => {
+  assert.equal(parse("52w"), 31_449_600_000);
+  assert.equal(parse("364d"), 31_449_600_000);
 });
 
 test("formats in the largest unit that divides exactly", () => {
