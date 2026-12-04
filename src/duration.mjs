@@ -20,3 +20,17 @@ export function format(milliseconds) {
   }
   throw new Error(`not a whole number of seconds: ${milliseconds}`);
 }
+
+// Sums any number of durations the way `parse` accepts them and formats the total the way
+// `format` would. `null` if there are no values or any value isn't a duration `parse` accepts.
+export function add(...values) {
+  if (values.length === 0) return null;
+  let total = 0;
+  for (const value of values) {
+    const milliseconds = parse(value);
+    if (milliseconds === null) return null;
+    total += milliseconds;
+  }
+  if (!Number.isInteger(total) || total <= 0) return null;
+  return format(total);
+}
