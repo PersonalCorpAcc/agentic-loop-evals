@@ -4,4 +4,4 @@
 
 ## 2. Tests
 
-- [ ] 2.1 Add test coverage in `test/duration.test.mjs` asserting `Object.isFrozen(UNITS)` is `true` and `UNITS.h` is `3_600_000` <!-- agent: fullstack-engineer.fast, depends_on: [1.1], touches: [test/duration.test.mjs] -->
+- [x] 2.1 Add test coverage in `test/duration.test.mjs` asserting `Object.isFrozen(UNITS)` is `true` and `UNITS.h` is `3_600_000` <!-- agent: fullstack-engineer.fast, depends_on: [1.1], touches: [test/duration.test.mjs] -->
