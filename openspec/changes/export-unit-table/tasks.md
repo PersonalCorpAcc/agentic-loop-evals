@@ -1,6 +1,6 @@
 ## 1. Implementation
 
-- [ ] 1.1 Export `UNITS` as a named, frozen constant from `src/duration.mjs` (`Object.freeze`), keeping `parse` and `format` using the same table <!-- agent: fullstack-engineer.fast, depends_on: [], touches: [src/duration.mjs] -->
+- [x] 1.1 Export `UNITS` as a named, frozen constant from `src/duration.mjs` (`Object.freeze`), keeping `parse` and `format` using the same table <!-- agent: fullstack-engineer.fast, depends_on: [], touches: [src/duration.mjs] -->
 
 ## 2. Tests
 
